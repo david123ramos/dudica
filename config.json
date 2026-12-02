@@ -19,8 +19,7 @@
     "goatcounter": "dudica"
   },
   "datasEntrega": [
-    { "data": "2026-11-26 (Tarde)", "vencimento": "2026-11-25 17:00" },
-    { "data": "2026-11-27 (Tarde)", "vencimento": "2026-11-26 13:00" },
-    { "data": "2026-11-28 (Manhã)", "vencimento": "2026-11-27 14:00" }
+    { "data": "2026-12-03 (Tarde)", "vencimento": "2026-12-02 17:00" },
+    { "data": "2026-12-04 (Tarde)", "vencimento": "2026-12-03 17:00" }
   ]
 }
