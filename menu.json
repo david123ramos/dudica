@@ -35,7 +35,7 @@
     "nome": "Cookie Bueno",
     "descricao": "Nossa receita de cookie agora com recheio de kinder bueno e gotas de chocolate branco.(100g)",
     "preco": 18,
-    "disponivel": true,
+    "disponivel": false,
     "imagem": "static/prods/cookie_kinderbueno.png",
     "arte": "redvelvet"
   },
