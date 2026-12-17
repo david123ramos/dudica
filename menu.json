@@ -50,6 +50,16 @@
     "arte": "redvelvet"
   },
   {
+    "id": "cookiedocedeleite",
+    "categoria": "cookies",
+    "nome": "Cookie Doce de Leite",
+    "descricao": "Massa tradicional com um leve toque de canela, gotas de chocolate branco e recheio saboroso de doce de leite.(100g)",
+    "preco": 17,
+    "disponivel": true,
+    "imagem": "static/prods/cookie_docedeleite.png",
+    "arte": "cookie"
+  },
+  {
     "id": "brownie",
     "categoria": "brownies",
     "nome": "Brownie",
