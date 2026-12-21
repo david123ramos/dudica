@@ -1026,6 +1026,8 @@ async function init() {
     const [menu, config] = await Promise.all([loadJSON("menu.json"), loadJSON("config.json")]);
     state.menu = menu;
     applyConfig(config);
+    (config.secoesDesativadas ?? []).forEach((id) =>
+      document.querySelectorAll(`[data-showcase="${id}"], .dots__item[data-target="${id}"]`).forEach((node) => node.remove()));
     state.showcases = [...document.querySelectorAll("[data-showcase]")].map(createShowcase);
   } catch {
     showMenuError();
