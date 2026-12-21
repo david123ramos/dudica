@@ -88,7 +88,7 @@
     "nome": "Brownie",
     "descricao": "Casquinha craquelada e um miolo úmido, denso e intensamente chocolatudo.(130g)",
     "preco": 12.50,
-    "disponivel": true,
+    "disponivel": false,
     "imagem": "static/prods/brownie_tradicional.png",
     "arte": "brownie"
   },
