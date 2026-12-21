@@ -31,6 +31,7 @@
     "goatcounter": "dudica"
   },
   "datasEntrega": [
-    { "data": "2026-12-18 (Tarde)", "vencimento": "2026-12-17 19:00" }
+    { "data": "2026-12-24 (Manhã, Paulista)", "vencimento": "2026-12-23 10:00" },
+    { "data": "2026-12-24 (Tarde, Igarassu)", "vencimento": "2026-12-23 10:00" }
   ]
 }
