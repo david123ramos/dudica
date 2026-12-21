@@ -563,6 +563,19 @@ body[data-screen="inicio"] .dots__item.is-active { background: var(--accent); }
   margin: 0;
 }
 .product__desc { margin: 6px auto 10px; max-width: 32ch; color: var(--ink-soft); line-height: 1.45; font-size: .95rem; }
+.product__notice {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .82rem;
+  font-weight: 700;
+  rotate: 2deg;
+}
+.product__notice[hidden] { display: none; }
 .product__price {
   display: inline-block;
   margin: 0;
@@ -1050,6 +1063,40 @@ body[data-screen="inicio"] .dots__item.is-active { background: var(--accent); }
 
 .field__hint { display: block; margin-top: 6px; padding-left: 4px; font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
 .field__hint[hidden] { display: none; }
+
+.extras { display: grid; gap: 12px; }
+.extras[hidden] { display: none; }
+.extra {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 16px 12px 12px;
+  border: 2px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+}
+.extra.is-added { border-style: solid; border-color: var(--ink); background: color-mix(in srgb, var(--brand-pink) 22%, var(--surface)); }
+.extra__photo { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .18)); }
+.extra__info { min-width: 0; }
+.extra__name { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; line-height: 1.15; }
+.extra__desc { display: block; margin-top: 3px; font-size: .84rem; line-height: 1.35; color: var(--ink-soft); }
+.extra__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin-top: 6px; }
+.extra__price { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.extra__add {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .88rem;
+  font-weight: 700;
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.extra__add:active { transform: scale(.94); }
+.line__step button:disabled { opacity: .3; cursor: not-allowed; }
 
 .form__warn:empty { display: none; }
 .form__warn { margin: 0; min-height: 1.2em; text-align: center; font-size: .9rem; color: var(--danger); font-weight: 700; }

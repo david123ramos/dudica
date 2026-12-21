@@ -1,5 +1,27 @@
 [
   {
+    "id": "kitnatalino",
+    "categoria": "cookies",
+    "nome": "Kit Natalino",
+    "descricao": "Caixa pronta para presentear com 4 mini cookies, um de cada sabor: Tradicional, Dark Duo, Red Velvet e Doce de Leite.(4 x 50g)",
+    "preco": 36,
+    "disponivel": true,
+    "imagem": "static/prods/kit_natalino.png",
+    "arte": "cookie",
+    "semCaixa": true
+  },
+  {
+    "id": "cartaonatalino",
+    "categoria": "cookies",
+    "nome": "Cartão Natalino",
+    "descricao": "Cartão de Feliz Natal com espaço para um recado e um mini cookie Tradicional. Um mimo para quem você ama!(50g)",
+    "preco": 12,
+    "disponivel": true,
+    "imagem": "static/prods/cartao_natalino.png",
+    "arte": "cookie",
+    "semCaixa": true
+  },
+  {
     "id": "cookietrad",
     "categoria": "cookies",
     "nome": "Cookie Tradicional",
@@ -35,7 +57,8 @@
     "nome": "Cookie Bueno",
     "descricao": "Nossa receita de cookie agora com recheio de kinder bueno e gotas de chocolate branco.(100g)",
     "preco": 18,
-    "disponivel": false,
+    "disponivel": true,
+    "aviso": "poucas unidades!",
     "imagem": "static/prods/cookie_kinderbueno.png",
     "arte": "redvelvet"
   },

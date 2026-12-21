@@ -15,6 +15,18 @@
     { "nome": "Pix" },
     { "nome": "Crédito", "observacao": "Via link de pagamento, com taxa inclusa" }
   ],
+  "adicionais": [
+    {
+      "id": "caixanatalina",
+      "nome": "Caixa natalina",
+      "descricao": "Deixe seus cookies prontos para presentear! Cada caixa leva 2 cookies.",
+      "preco": 5,
+      "disponivel": true,
+      "imagem": "static/prods/caixa_natalina.png",
+      "categoria": "cookies",
+      "aCada": 2
+    }
+  ],
   "estatisticas": {
     "goatcounter": "dudica"
   },

@@ -17,7 +17,7 @@ const store = (area) => ({
 const local = store(() => localStorage);
 const session = store(() => sessionStorage);
 
-const state = { menu: [], config: {}, cart: {}, screen: "inicio", sent: false, ordersClosed: false, showcases: [], seen: new Set() };
+const state = { menu: [], config: {}, cart: {}, extras: {}, screen: "inicio", sent: false, ordersClosed: false, showcases: [], seen: new Set() };
 
 const el = {
   feed: $("#feed"),
@@ -29,6 +29,7 @@ const el = {
   list: $("#summary-list"),
   total: $("#summary-total"),
   form: $("#form"),
+  extras: $("#extras"),
   warn: $("#form-warn"),
   thanks: $("#thanks"),
   thanksTitle: $("#thanks-title"),
@@ -41,7 +42,16 @@ const el = {
 const qtyOf = (id) => state.cart[id] || 0;
 const cartItems = () => state.menu.filter((item) => qtyOf(item.id) > 0);
 const cartCount = () => cartItems().reduce((sum, item) => sum + qtyOf(item.id), 0);
-const cartTotal = () => cartItems().reduce((sum, item) => sum + qtyOf(item.id) * item.preco, 0);
+const extraMax = (extra) => {
+  const units = state.menu.filter((m) => m.categoria === extra.categoria && !m.semCaixa).reduce((sum, m) => sum + qtyOf(m.id), 0);
+  return Math.floor(units / (extra.aCada || 1));
+};
+const extraQty = (extra) => Math.min(state.extras[extra.id] || 0, extraMax(extra));
+const extrasOnSale = () => (state.config.adicionais ?? []).filter((extra) => extra.disponivel !== false);
+const cartExtras = () => extrasOnSale().filter((extra) => extraQty(extra) > 0);
+const cartTotal = () =>
+  cartItems().reduce((sum, item) => sum + qtyOf(item.id) * item.preco, 0) +
+  cartExtras().reduce((sum, extra) => sum + extraQty(extra) * extra.preco, 0);
 const artMarkup = (item) => `<div class="art art--${item.arte}"></div>`;
 const photoMarkup = (item, className, alt = "") =>
   `${artMarkup(item)}<img class="${className}" src="${versioned(item.imagem)}" alt="${alt}" draggable="false">`;
@@ -153,6 +163,7 @@ function createShowcase(section) {
     name: $(".product__name", section),
     desc: $(".product__desc", section),
     price: $(".product__price", section),
+    notice: $(".product__notice", section),
     want: $(".want__btn", section),
     label: $(".want__label", section),
     counter: $(".want__counter", section),
@@ -215,6 +226,8 @@ function createShowcase(section) {
     ui.name.textContent = item.nome;
     ui.desc.textContent = item.descricao;
     ui.price.textContent = brl.format(item.preco);
+    ui.notice.textContent = item.aviso ?? "";
+    ui.notice.hidden = !item.aviso || isSoldOut(item);
     if (animate && changed) restart(ui.product, "is-swapping");
     refresh(changed);
   }
@@ -245,7 +258,43 @@ function maybeHintSwipe(id) {
   }, 1400);
 }
 
+function renderExtras() {
+  const available = extrasOnSale().filter((extra) => extraMax(extra) > 0);
+  el.extras.hidden = !available.length;
+  el.extras.innerHTML = available
+    .map((extra) => {
+      const qty = extraQty(extra);
+      return `
+      <div class="extra${qty ? " is-added" : ""}" data-extra="${extra.id}" role="group" aria-label="${extra.nome}">
+        <img class="extra__photo" src="${versioned(extra.imagem)}" alt="">
+        <div class="extra__info">
+          <strong class="extra__name">${extra.nome}</strong>
+          <span class="extra__desc">${extra.descricao}</span>
+          <div class="extra__row">
+            <span class="extra__price">+ ${brl.format(extra.preco)}</span>
+            ${qty ? `
+            <div class="line__step">
+              <button type="button" data-extra-step="-1" aria-label="Remover uma ${extra.nome}">−</button>
+              <span class="line__qty" aria-live="polite">${qty}</span>
+              <button type="button" data-extra-step="1" aria-label="Adicionar uma ${extra.nome}"${qty >= extraMax(extra) ? " disabled" : ""}>+</button>
+            </div>` : `<button type="button" class="extra__add" data-extra-step="1">adicionar</button>`}
+          </div>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+function changeExtra(id, delta) {
+  const extra = extrasOnSale().find((x) => x.id === id);
+  const before = extraQty(extra);
+  state.extras[id] = Math.max(0, Math.min(extraMax(extra), before + delta));
+  if (!before && state.extras[id]) track(`adicionou/${id}`);
+}
+
 function updateCart() {
+  extrasOnSale().forEach((extra) => { state.extras[extra.id] = extraQty(extra); });
+  renderExtras();
   el.minicartCount.textContent = cartCount();
   el.minicartTotal.textContent = brl.format(cartTotal());
   restart(el.minicart, "is-bump");
@@ -271,12 +320,17 @@ function tween(node, to, duration = 600) {
   node._raf = requestAnimationFrame(frame);
 }
 
+const summaryQty = (line) => {
+  const extra = extrasOnSale().find((x) => x.id === line.dataset.id);
+  return line.dataset.kind === "extra" ? extraQty(extra) : qtyOf(line.dataset.id);
+};
+
 function renderSummary() {
-  const items = cartItems();
+  const items = [...cartItems(), ...cartExtras().map((extra) => ({ ...extra, extra: true }))];
   el.ticket.classList.toggle("is-empty", items.length === 0);
   el.list.innerHTML = items
     .map((item, i) => `
-      <li class="line" data-id="${item.id}" style="--i:${i}">
+      <li class="line" data-id="${item.id}" data-kind="${item.extra ? "extra" : "item"}" data-price="${item.preco}" style="--i:${i}">
         <div class="line__art">${photoMarkup(item, "line__photo")}</div>
         <div class="line__info">
           <span class="line__name">${item.nome}</span>
@@ -284,10 +338,10 @@ function renderSummary() {
         </div>
         <div class="line__step">
           <button data-step="-1" aria-label="Remover um ${item.nome}">−</button>
-          <span class="line__qty">${qtyOf(item.id)}</span>
-          <button data-step="1" aria-label="Adicionar um ${item.nome}">+</button>
+          <span class="line__qty">${item.extra ? extraQty(item) : qtyOf(item.id)}</span>
+          <button data-step="1" aria-label="Adicionar um ${item.nome}"${item.extra && extraQty(item) >= extraMax(item) ? " disabled" : ""}>+</button>
         </div>
-        <span class="line__total">${brl.format(qtyOf(item.id) * item.preco)}</span>
+        <span class="line__total">${brl.format((item.extra ? extraQty(item) : qtyOf(item.id)) * item.preco)}</span>
       </li>`)
     .join("");
   bindPhotos(el.list, ".line__photo");
@@ -303,9 +357,24 @@ function syncListFade() {
 }
 
 function stepLine(line, delta) {
-  const item = state.menu.find((m) => m.id === line.dataset.id);
-  const qty = Math.max(0, qtyOf(item.id) + delta);
-  state.cart[item.id] = qty;
+  if (line.classList.contains("is-leaving")) return;
+  if (line.dataset.kind === "extra") changeExtra(line.dataset.id, delta);
+  else state.cart[line.dataset.id] = Math.max(0, qtyOf(line.dataset.id) + delta);
+
+  updateCart();
+  el.list.querySelectorAll(".line:not(.is-leaving)").forEach(syncLine);
+  tween(el.total, cartTotal());
+  state.showcases.forEach((s) => s.refresh());
+}
+
+function syncLine(line) {
+  const qty = summaryQty(line);
+  const qtyNode = $(".line__qty", line);
+  if (line.dataset.kind === "extra") {
+    const extra = extrasOnSale().find((x) => x.id === line.dataset.id);
+    $('[data-step="1"]', line).disabled = qty >= extraMax(extra);
+  }
+  if (Number(qtyNode.textContent) === qty) return;
 
   if (qty === 0) {
     line.classList.add("is-leaving");
@@ -315,15 +384,10 @@ function stepLine(line, delta) {
       syncListFade();
     }, { once: true });
   } else {
-    const qtyNode = $(".line__qty", line);
     qtyNode.textContent = qty;
     restart(qtyNode, "is-pop");
-    $(".line__total", line).textContent = brl.format(qty * item.preco);
+    $(".line__total", line).textContent = brl.format(qty * Number(line.dataset.price));
   }
-
-  tween(el.total, cartTotal());
-  updateCart();
-  state.showcases.forEach((s) => s.refresh());
 }
 
 function setScreen(id) {
@@ -412,10 +476,11 @@ function orderNumber(date = new Date()) {
 }
 
 function buildMessage(data, number) {
-  const lines = cartItems().map((item) => {
-    const qty = qtyOf(item.id);
-    return `• ${qty}x ${item.nome} (${brl.format(item.preco)}) — ${brl.format(qty * item.preco)}`;
-  });
+  const line = (item, qty) => `• ${qty}x ${item.nome} (${brl.format(item.preco)}) — ${brl.format(qty * item.preco)}`;
+  const lines = [
+    ...cartItems().map((item) => line(item, qtyOf(item.id))),
+    ...cartExtras().map((extra) => line(extra, extraQty(extra))),
+  ];
 
   return [
     `*Pedido #${number}*`,
@@ -796,6 +861,18 @@ function bindForm() {
 
   el.form.addEventListener("input", (e) => {
     if (validators[e.target.name]?.(e.target.value)) e.target.closest(".field").classList.remove("is-invalid");
+  });
+
+  el.extras.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-extra-step]");
+    if (!btn) return;
+    const id = btn.closest(".extra").dataset.extra;
+    const step = btn.dataset.extraStep;
+    changeExtra(id, Number(step));
+    updateCart();
+    const card = $(`[data-extra="${id}"]`, el.extras);
+    ($(`[data-extra-step="${step}"]:not([disabled])`, card) ?? $("[data-extra-step]:not([disabled])", card))?.focus({ preventScroll: true });
+    if (step === "1") mascot.setMood("happy", 1200);
   });
 
   el.form.addEventListener("focusin", () => el.feed.classList.add("is-typing"));
