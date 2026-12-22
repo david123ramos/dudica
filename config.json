@@ -33,6 +33,7 @@
   },
   "datasEntrega": [
     { "data": "2026-12-24 (Manhã, Paulista)", "vencimento": "2026-12-23 10:00" },
-    { "data": "2026-12-24 (Tarde, Igarassu)", "vencimento": "2026-12-23 10:00" }
+    { "data": "2026-12-24 (Tarde, Igarassu)", "vencimento": "2026-12-23 10:00" },
+    { "data": "2026-12-26 (Manhã)", "vencimento": "2026-12-25 10:00" }
   ]
 }
